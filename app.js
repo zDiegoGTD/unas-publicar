@@ -7,9 +7,14 @@ export const ESTADO_INICIAL = Object.freeze({
   reparto: "todos",
   dia: null,
   hechos: [],
+  ultimaActividad: null,
 });
 
-const RE_GRUPO = /facebook\.com\/groups\/([A-Za-z0-9._-]+)/i;
+const RE_GRUPO = /facebook\.com\/groups\/([A-Za-z0-9._-]+)/gi;
+
+// Si cruza la hora de corte con una tanda recién empezada, la tanda sigue:
+// el día nuevo no le borra lo que acaba de publicar.
+const GRACIA_MS = 90 * 60 * 1000;
 
 /** Día de publicación al que pertenece `ahora`. Antes de la hora de corte
  *  seguimos en el día anterior, para que cruzar la medianoche a media tanda no
@@ -22,20 +27,32 @@ export function claveDelDia(ahora, horaCorte) {
   return `${d.getFullYear()}-${mes}-${dia}`;
 }
 
-/** Saca el grupo de un texto pegado y devuelve el enlace canónico. */
-export function normalizarGrupo(texto) {
-  const encontrado = RE_GRUPO.exec(String(texto ?? ""));
-  if (!encontrado) return null;
-  const id = encontrado[1];
-  return { id, url: `https://www.facebook.com/groups/${id}/` };
+/** Todos los grupos que aparecen en un texto pegado, en orden y sin repetir. */
+export function gruposEnTexto(texto) {
+  const vistos = new Set();
+  const encontrados = [];
+  for (const coincidencia of String(texto ?? "").matchAll(RE_GRUPO)) {
+    const id = coincidencia[1];
+    if (vistos.has(id)) continue;
+    vistos.add(id);
+    encontrados.push({ id, url: `https://www.facebook.com/groups/${id}/` });
+  }
+  return encontrados;
 }
 
+/** El primer grupo del texto, o null. */
+export function normalizarGrupo(texto) {
+  return gruposEnTexto(texto)[0] ?? null;
+}
+
+/** Agrega todos los grupos que haya en el texto, sin duplicar los que ya están. */
 export function agregarGrupo(estado, texto, nombre) {
-  const grupo = normalizarGrupo(texto);
-  if (!grupo) return estado;
-  if (estado.grupos.some((g) => g.id === grupo.id)) return estado;
-  const nuevo = { id: grupo.id, nombre: nombre || grupo.id, url: grupo.url };
-  return { ...estado, grupos: [...estado.grupos, nuevo] };
+  let grupos = estado.grupos;
+  for (const grupo of gruposEnTexto(texto)) {
+    if (grupos.some((g) => g.id === grupo.id)) continue;
+    grupos = [...grupos, { id: grupo.id, nombre: nombre || grupo.id, url: grupo.url }];
+  }
+  return grupos === estado.grupos ? estado : { ...estado, grupos };
 }
 
 export function quitarGrupo(estado, id) {
@@ -46,29 +63,50 @@ export function quitarGrupo(estado, id) {
   };
 }
 
+/** Cambia la hora de corte sin perder lo ya publicado hoy: recalcula a qué día
+ *  pertenece la tanda en curso bajo la definición nueva. */
+export function cambiarHoraCorte(estado, horaCorte, ahora) {
+  return { ...estado, horaCorte, dia: claveDelDia(ahora, horaCorte) };
+}
+
 export function reiniciarSiCambioDia(estado, ahora) {
   const clave = claveDelDia(ahora, estado.horaCorte);
   if (estado.dia === clave) return estado;
-  return { ...estado, dia: clave, hechos: [] };
+  const ultima = estado.ultimaActividad ? Date.parse(estado.ultimaActividad) : NaN;
+  const enTanda = estado.hechos.length > 0 && ahora.getTime() - ultima < GRACIA_MS;
+  return enTanda ? { ...estado, dia: clave } : { ...estado, dia: clave, hechos: [] };
+}
+
+/** Reparte los grupos en dos días. El balde sale del id, no de la posición, así
+ *  que agregar o quitar grupos no desplaza a los demás ni deja a ninguno fuera. */
+function balde(id) {
+  let suma = 0;
+  for (const letra of String(id)) suma = (suma * 31 + letra.codePointAt(0)) % 2147483647;
+  return suma % 2;
 }
 
 export function gruposDeHoy(estado, ahora) {
   if (estado.reparto !== "mitad") return estado.grupos;
-  const clave = claveDelDia(ahora, estado.horaCorte);
-  const dias = Math.floor(Date.parse(`${clave}T00:00:00Z`) / 86400000);
+  const dias = Math.floor(Date.parse(`${claveDelDia(ahora, estado.horaCorte)}T00:00:00Z`) / 86400000);
   const paridad = ((dias % 2) + 2) % 2;
-  return estado.grupos.filter((_, i) => i % 2 === paridad);
+  return estado.grupos.filter((g) => balde(g.id) === paridad);
 }
 
 export function marcar(estado, id, ahora) {
   const dia = estado.dia ?? claveDelDia(ahora, estado.horaCorte);
-  if (estado.hechos.includes(id)) return { ...estado, dia };
-  return { ...estado, dia, hechos: [...estado.hechos, id] };
+  const ultimaActividad = ahora.toISOString();
+  if (estado.hechos.includes(id)) return { ...estado, dia, ultimaActividad };
+  return { ...estado, dia, ultimaActividad, hechos: [...estado.hechos, id] };
 }
 
 export function desmarcar(estado, id, ahora) {
   const dia = estado.dia ?? claveDelDia(ahora, estado.horaCorte);
-  return { ...estado, dia, hechos: estado.hechos.filter((h) => h !== id) };
+  return {
+    ...estado,
+    dia,
+    ultimaActividad: ahora.toISOString(),
+    hechos: estado.hechos.filter((h) => h !== id),
+  };
 }
 
 export function avance(estado, ahora) {

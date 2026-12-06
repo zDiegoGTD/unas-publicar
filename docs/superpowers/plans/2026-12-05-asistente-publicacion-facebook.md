@@ -16,7 +16,7 @@
 - Toda la interfaz en español.
 - Estado en `localStorage` bajo la única clave `unasFb.v1`.
 - `app.js` no toca `localStorage`, `window` ni `document`: funciones puras, para que sea probable con Node.
-- Funciona sin conexión después de la primera carga.
+- ~~Funciona sin conexión después de la primera carga.~~ Retirada en la revisión final: requeriría un service worker, y una página cacheada que no se actualiza es peor falla para ella que una que no abre sin señal. La página necesita conexión.
 - Hora de corte por defecto: **18** (decisión mía; no nos dieron la hora todavía, y es ajustable en la propia página).
 - Enlaces de grupo canónicos: `https://www.facebook.com/groups/<id>/`.
 - Objetivos táctiles de 44px mínimo; la página se usa con el pulgar y de un vistazo.

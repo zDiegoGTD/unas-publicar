@@ -109,6 +109,8 @@
   .fila { display: flex; align-items: center; gap: 12px; }
   .fila input { width: 92px; }
   .fila label { color: var(--suave); font-size: 15px; }
+  .alerta { background: var(--acento-tenue); border: 1px solid var(--acento); border-radius: 15px; padding: 16px; margin-bottom: 18px; font-size: 15px; }
+  .alerta b { display: block; margin-bottom: 4px; }
 </style>
 </head>
 <body>
@@ -124,29 +126,69 @@
 <script type="module">
 import {
   ESTADO_INICIAL, agregarGrupo, quitarGrupo, reiniciarSiCambioDia,
-  gruposDeHoy, marcar, desmarcar, avance,
+  gruposDeHoy, marcar, desmarcar, avance, cambiarHoraCorte, gruposEnTexto,
 } from "./app.js";
 
 const CLAVE = "unasFb.v1";
 const main = document.getElementById("vista");
 const nav = document.querySelector("nav");
 
+let problema = null;
 let estado = cargar();
 let vista = estado.grupos.length === 0 ? "ajustes" : "hoy";
 let ignoradas = [];
 
+function formaValida(e) {
+  return e && Array.isArray(e.grupos) && Array.isArray(e.hechos) &&
+    e.grupos.every((g) => g && typeof g.id === "string" && typeof g.url === "string");
+}
+
 function cargar() {
+  let crudo = null;
   try {
-    const crudo = localStorage.getItem(CLAVE);
-    const base = crudo ? { ...ESTADO_INICIAL, ...JSON.parse(crudo) } : ESTADO_INICIAL;
-    return reiniciarSiCambioDia(base, new Date());
+    crudo = localStorage.getItem(CLAVE);
   } catch {
+    problema = "sin-acceso";
     return ESTADO_INICIAL;
+  }
+  if (!crudo) return ESTADO_INICIAL;
+  let guardado = null;
+  try {
+    guardado = JSON.parse(crudo);
+  } catch {
+    problema = "ilegible";
+    return ESTADO_INICIAL;
+  }
+  const base = { ...ESTADO_INICIAL, ...guardado };
+  if (!formaValida(base)) {
+    problema = "ilegible";
+    return ESTADO_INICIAL;
+  }
+  return reiniciarSiCambioDia(base, new Date());
+}
+
+// Si no se pudo leer, no se pisa: el dato original se queda hasta que ella
+// decida empezar de cero.
+function guardar() {
+  if (problema === "ilegible") return;
+  try {
+    localStorage.setItem(CLAVE, JSON.stringify(estado));
+  } catch {
+    problema = "no-guarda";
   }
 }
 
-function guardar() {
-  try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch {}
+function aviso() {
+  if (problema === "ilegible") {
+    return `<div class="alerta"><b>No pude leer tus grupos guardados.</b>
+      No borré nada: prueba cerrar y volver a abrir. Si siguen sin aparecer, empieza de cero.
+      <button class="primario" id="reiniciar">Empezar de cero</button></div>`;
+  }
+  if (problema === "no-guarda") {
+    return `<div class="alerta"><b>Este teléfono no me deja guardar.</b>
+      La cuenta de hoy se va a perder si cierras la página. Suele ser por navegación privada.</div>`;
+  }
+  return "";
 }
 
 function esc(texto) {
@@ -158,7 +200,12 @@ function pintar() {
   for (const boton of nav.children) {
     boton.setAttribute("aria-current", String(boton.dataset.vista === vista));
   }
-  main.innerHTML = vista === "hoy" ? vistaHoy() : vistaAjustes();
+  try {
+    main.innerHTML = aviso() + (vista === "hoy" ? vistaHoy() : vistaAjustes());
+  } catch {
+    problema = "ilegible";
+    main.innerHTML = aviso();
+  }
 }
 
 function vistaHoy() {
@@ -168,7 +215,14 @@ function vistaHoy() {
   }
   const hoy = gruposDeHoy(estado, new Date());
   const { hechos, total } = avance(estado, new Date());
-  if (total > 0 && hechos === total) {
+  if (total === 0) {
+    return `<div class="cerrado">
+      <p class="grande">😴</p>
+      <p><b>Hoy no te toca ningún grupo.</b></p>
+      <p class="nota" style="margin-top:6px">Con el reparto en dos días, los tuyos van mañana.</p>
+    </div>`;
+  }
+  if (hechos === total) {
     return `<div class="cerrado">
       <p class="grande">✨</p>
       <p><b>Listo por hoy.</b></p>
@@ -227,7 +281,7 @@ function vistaAjustes() {
       <h2>Cuántos grupos por día</h2>
       <div class="segmentado">
         <button data-reparto="todos" aria-pressed="${estado.reparto === "todos"}">Todos cada día</button>
-        <button data-reparto="mitad" aria-pressed="${estado.reparto === "mitad"}">La mitad, alternando</button>
+        <button data-reparto="mitad" aria-pressed="${estado.reparto === "mitad"}">Repartidos en dos días</button>
       </div>
       <p class="aviso">Repartirlos protege de que los admins la expulsen por repetitiva.</p>
     </section>`;
@@ -263,6 +317,15 @@ main.addEventListener("click", (e) => {
     pintar();
     return;
   }
+  if (e.target.id === "reiniciar") {
+    try { localStorage.removeItem(CLAVE); } catch {}
+    problema = null;
+    estado = ESTADO_INICIAL;
+    vista = "ajustes";
+    guardar();
+    pintar();
+    return;
+  }
   const reparto = e.target.closest("[data-reparto]");
   if (reparto) {
     estado = { ...estado, reparto: reparto.dataset.reparto };
@@ -279,7 +342,7 @@ main.addEventListener("click", (e) => {
       const antes = estado.grupos.length;
       estado = agregarGrupo(estado, linea);
       if (estado.grupos.length > antes) agregados++;
-      else if (!/facebook\.com\/groups\//i.test(linea)) ignoradas.push(linea);
+      else if (gruposEnTexto(linea).length === 0) ignoradas.push(linea);
     }
     guardar();
     if (agregados > 0 && ignoradas.length === 0) vista = "hoy";
@@ -289,18 +352,28 @@ main.addEventListener("click", (e) => {
 
 main.addEventListener("change", (e) => {
   if (e.target.id !== "corte") return;
-  const hora = Math.min(23, Math.max(0, Number(e.target.value) || 0));
-  estado = { ...estado, horaCorte: hora };
+  const escrito = Number(e.target.value);
+  if (e.target.value.trim() === "" || !Number.isFinite(escrito)) {
+    pintar();
+    return;
+  }
+  const hora = Math.min(23, Math.max(0, Math.trunc(escrito)));
+  estado = cambiarHoraCorte(estado, hora, new Date());
   guardar();
   pintar();
 });
 
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState !== "visible") return;
+function alVolver() {
   estado = reiniciarSiCambioDia(estado, new Date());
   guardar();
   pintar();
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") alVolver();
 });
+window.addEventListener("pageshow", alVolver);
+window.addEventListener("focus", alVolver);
 
 guardar();
 pintar();

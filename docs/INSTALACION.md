@@ -104,7 +104,7 @@ puntos, **Compartir** → **Copiar enlace**.
 
 En esa misma pantalla puede cambiar la **hora en que empieza el día** (si
 publica a las 19:00, déjala en 18) y elegir entre **todos los grupos cada día**
-o **la mitad, alternando**.
+o **repartidos en dos días**.
 
 ---
 
@@ -133,8 +133,17 @@ sale cuando un admin lo aprueba. No es un problema de la página.
 
 **La lista no se reinició al día siguiente.**
 Revisa la hora en Ajustes. Si publica a las 19:00 y la hora está en 20, la
-página todavía cree que es el día anterior.
+página todavía cree que es el día anterior. Cambiarla no borra lo que ya
+publicó hoy.
 
 **Un admin le borró el post o la expulsó.**
-Entra a Ajustes y cambia a **la mitad, alternando**. Publicar lo mismo todos
+Entra a Ajustes y cambia a **repartidos en dos días**. Publicar lo mismo todos
 los días en el mismo grupo es lo que hace que la expulsen.
+
+**Dice "No pude leer tus grupos guardados".**
+Cierra la página y vuelve a abrirla. Si el aviso sigue, toca **Empezar de cero**
+y pega los enlaces otra vez. No borra nada hasta que toques ese botón.
+
+**Sin internet no abre.**
+La página se descarga cada vez, así que necesita conexión a la hora de
+publicar. Si el Atajo salta y Safari dice que no puede abrir la página, es eso.
