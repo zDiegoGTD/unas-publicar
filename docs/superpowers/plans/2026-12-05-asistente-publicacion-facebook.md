@@ -101,7 +101,7 @@
 
 - [ ] **Step 2: Correr los tests y verificar que fallan**
 
-Ejecutar: `node --test test/`
+Ejecutar: `node --test`
 Esperado: FAIL, "Cannot find module './app.js'" o similar.
 
 - [ ] **Step 3: Implementar `app.js`**
@@ -112,7 +112,7 @@ Las firmas y los tests fijan casi todo. Dos decisiones que no fijan:
 
 - [ ] **Step 4: Correr los tests y verificar que pasan**
 
-Ejecutar: `node --test test/`
+Ejecutar: `node --test`
 Esperado: PASS, todos.
 
 - [ ] **Step 5: Confirmar**

@@ -1,0 +1,8 @@
+{
+  "name": "unas-bot-facebook",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/"
+  }
+}
