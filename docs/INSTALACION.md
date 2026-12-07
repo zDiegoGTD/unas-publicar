@@ -37,6 +37,15 @@ caduca. Se sirve desde el repositorio
 Nada personal vive ahí: los enlaces de los grupos, la hora y la foto quedan
 guardados en el teléfono de ella, nunca en el servidor.
 
+### Abrirla en el iPhone sin escribir la dirección
+
+Apunta la cámara del iPhone a este código y toca el aviso que sale arriba:
+
+![QR de la página](abrir-en-el-iphone.gif)
+
+Lleva a `https://zdiegogtd.github.io/unas-publicar/`. Para mandárselo a ella,
+basta con pasarle ese enlace por WhatsApp.
+
 ### Si algún día hay que cambiar la página
 
 Se edita `app.js` o `index.html`, se corren las pruebas (`npm test`) y se sube
