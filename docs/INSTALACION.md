@@ -1,7 +1,8 @@
 # Cómo dejarlo andando en el iPhone
 
-Son cuatro cosas, una sola vez. Después de eso, todos los días solo suena y
-publica. Calcula veinte minutos la primera vez.
+Son cuatro cosas, una sola vez; el hospedaje de la página (paso 2) ya está
+hecho. Después de eso, todos los días solo suena y publica. Calcula quince
+minutos la primera vez.
 
 ---
 
@@ -22,59 +23,43 @@ importa cuál es la foto.
 
 ---
 
-## 2. Poner la página en internet
+## 2. La dirección de la página
 
-La página entera cabe en **un solo archivo**: `publicar.html`. Ese es el que se
-sube, y nada más. Los demás archivos de la carpeta (`app.js`, `index.html`,
-`serve.mjs`, `test/`, `docs/`) son para desarrollo.
+**Ya está hecho.** La página vive aquí:
 
-> Si algún día se edita `index.html` o `app.js`, hay que volver a generarlo:
-> `node construir.mjs`. Nunca editar `publicar.html` a mano.
+### https://zdiegogtd.github.io/unas-publicar/
 
-### Opción A: GitHub Pages — la recomendada
+Esa es la dirección que se usa en los pasos 3 y 4. Es pública, gratis y no
+caduca. Se sirve desde el repositorio
+[zDiegoGTD/unas-publicar](https://github.com/zDiegoGTD/unas-publicar), rama
+`main`, por GitHub Pages.
 
-Es la única que da una dirección limpia y propia, y la única con la que el
-ícono en la pantalla de inicio queda como una app de verdad, sin la barra del
-navegador.
+Nada personal vive ahí: los enlaces de los grupos, la hora y la foto quedan
+guardados en el teléfono de ella, nunca en el servidor.
 
-1. Crea una cuenta en [github.com](https://github.com) si no tienes.
-2. **New repository** → nombre `unas-publicar` → **Public** → Create.
-3. En el repositorio vacío, **uploading an existing file** → arrastra
-   `publicar.html` → **renómbralo a `index.html`** antes de confirmar →
-   **Commit changes**.
-4. **Settings** → **Pages** (menú de la izquierda) → en *Branch* elige `main`
-   y la carpeta `/ (root)` → **Save**.
-5. Espera un minuto y recarga esa misma pantalla: arriba sale la dirección,
-   algo como `https://tuusuario.github.io/unas-publicar/`.
+### Si algún día hay que cambiar la página
 
-Esa dirección es la que usas en los pasos 3 y 4. Anótala.
+Se edita `app.js` o `index.html`, se corren las pruebas (`npm test`) y se sube
+a `main`. GitHub Pages la reconstruye sola en un minuto.
 
-### Opción B: Netlify Drop — sin cuenta de GitHub
+```
+git add -A && git commit -m "..." && git push
+```
 
-1. Entra a [app.netlify.com/drop](https://app.netlify.com/drop).
-2. Arrastra una carpeta que tenga **solo** `publicar.html`, renombrado a
-   `index.html`.
-3. Te da una dirección al instante. Crea la cuenta gratuita cuando te lo pida,
-   o el sitio se borra en unas horas.
+### Para moverla a otro hospedaje
 
-### Opción C: el artefacto de Claude — para probarla hoy mismo
+`node construir.mjs` escribe `publicar.html`: la página entera en un solo
+archivo, sin dependencias. Se arrastra a
+[Netlify Drop](https://app.netlify.com/drop) o a donde sea, renombrado a
+`index.html`, y funciona igual.
 
-La página ya está publicada como artefacto, lista para abrir:
+### Copia de respaldo: el artefacto de Claude
 
-<https://claude.ai/artifact/YWP5gwZVs7qBedsXCJKdqU>
-
-Por ahora solo la ve la cuenta que la publicó. Para que la abra otra persona:
-entra a esa dirección, botón **Share** → **Anyone with the link**.
-
-Sirve para probar el flujo completo hoy, sin crear ninguna cuenta. Tiene dos
-peros frente a la opción A:
-
-- Se abre dentro del visor de Claude, con su barra arriba. Al añadirla a la
-  pantalla de inicio queda esa barra, no una app limpia.
-- La página corre dentro de un marco aislado, así que el toque a un grupo pasa
-  por un salto extra antes de llegar a la app de Facebook.
-
-Para el uso diario, mejor la opción A.
+También quedó publicada como artefacto en
+<https://claude.ai/artifact/YWP5gwZVs7qBedsXCJKdqU> (privada hasta que el dueño
+le dé **Share → Anyone with the link**). Sirve si GitHub Pages se cae, pero no
+para el día a día: se abre dentro del visor de Claude, con su barra arriba, así
+que el ícono de la pantalla de inicio no queda como una app limpia.
 ## 3. El Atajo que la despierta a la hora
 
 Esto es lo que hace que no tenga que acordarse.
@@ -89,7 +74,7 @@ Esto es lo que hace que no tenga que acordarse.
    se pierde.
 7. Toca **Siguiente** → **Nuevo atajo en blanco**.
 8. Busca la acción **Abrir URL** y tócala.
-9. En el campo de la URL, pega la dirección del paso 2.
+9. En el campo de la URL, pega `https://zdiegogtd.github.io/unas-publicar/`
 10. **Listo**.
 
 Para probarlo sin esperar: cambia la hora a dos minutos en el futuro y deja el
@@ -101,14 +86,15 @@ teléfono quieto.
 
 Para que la pueda abrir sin el Atajo, y para que se vea como una app.
 
-1. Abre la dirección en **Safari** (tiene que ser Safari, no Chrome).
+1. Abre `https://zdiegogtd.github.io/unas-publicar/` en **Safari** (tiene que
+   ser Safari, no Chrome: desde Chrome el ícono no queda como app).
 2. Toca el botón de **Compartir** (el cuadrado con la flecha hacia arriba).
 3. Baja y toca **Añadir a pantalla de inicio**.
 4. Ponle de nombre **Publicar** → **Añadir**.
 
 El ícono es una gota de esmalte sobre fondo frambuesa: la página lo trae.
-(Con la opción C el ícono puede salir distinto, porque lo pone el visor de
-Claude y no la página.)
+(Si la abre desde el artefacto de Claude en vez de la dirección de arriba, el
+ícono sale distinto, porque ahí lo pone el visor y no la página.)
 
 ---
 
