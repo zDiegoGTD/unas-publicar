@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Publicar">
 <meta name="theme-color" content="#b02a5b">
 <title>Uñas · publicar</title>
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAET0lEQVR42u3dMU4jQRAF0D7P3oJbIHEGOAIZOQcg4gQrTUSK5MCkBE4cOLHkhNRIJGwwEiAvsGYxdlfVk35GxOipq+f3zLj9/nUi8m6aSyBwCBwCh8AhcAgcAofAIXAIHCJwCBwCh8AhcAgcAofAIXAIHCJwCBwCh8AhcAgcAofAIXDkzd3Z5d3ZpesAxztZL1brxcp1gGMz86vh+fHp+fFpfjW4GnC85vb4fJQx5vb43DWB43WgvMVhuMCxOVDexnCB4+Tm6PRvGWNujk7hKP3/P0xnH+F4mM7gqPvP319cfyRjzP3FNRwGypPhAsdrlsNkGxzLYQJHuaZ8GxljynbqreZA2Sg2Ps96sao5XCrieLfY+Dw1a49yODaa8u1TsFMvh+NLA6V4p94MFMMFjm2LDbVHRRyfNOXbp1SnXgXHP5vy7VOnU28GiuFSGseWTfn2KdKp58fxpaZcp14Ix1ebcp16IRzfLDaK1x6Zcfx3U65Tz4/jhwZKnU69GSiGSy0cOy82atYeOXHspCnXqSfEscOmvHin3gwUw6UKjj0PlNzDJRWOH2rKy3bqLdNA2UOxUapTz4Nj50evDmyT4NhDU16wU0+C4+ADJWWnngHH3pryap16M1AMl7Q4DlhspK89YuM4SFNep1NvoYuNnmUk6NSbgWK4ZMNx8Ka8Qqfegg6UroqNrJ16SBydNOXpO/Wm2FB75MERaKBE79SD4eiwKU/cqTcDxXDJgCNEsZGp9giDo/OmPGWn3qIUGzlkxOrUm4FiuATGEagpT9apt/4HStBiI0Gn3juOcE15pk69KTbUHiFxJNuHhtuZNsuGxSMejvTLRv+LR7NsWDyC4SiybHS+eLQ+u406Mnou1HvEkeaMLfppXDNTTJYwOArOlG4nSzNTTJYwOBIfpoQ7aukOR00ZY+Cw4Qiz7egLR8rneuI+AdQXjtCvpeR7saXZjdqTwgFHcBwpHxeN+z5tcx/rbhYOOOCAAw444IADDjjgcCvrVlYJpgSDAw4Hbw7eHNk7svewj4d9PCboPtYDxnajXk3wagIcXmqCw+uQXoc0WbxIbbL4BIPJ4uMtPvvks08+GGfZ8KlJy4aP1Fo2fN7asgFHiaMWH8bfQefhJzXgqPUEkB/jMVyiDpRIODK9tRDop6nD4Mix+Qix1YiHwy9Sw5F5cxpiExoYR1wf4WSExBHRR0QZUXGM+48Q+9P1YhVrn5EBR4j7l1j3JqlwdN6PRWm6MuMYtyBdLSHrxSroJiMhjnHEdLKELIdJ6FGSEMfLLvWAzwc9TGdx9575cRyKSD4WaXHsk0hWFslxvOxF7i+ud67kYTq7v7hOs7coimNDyTc3rcthUsFEORwbUO7OLudXw3KYLIfJu7fB68Vq/Ov8arg7u6wDojoOgUPgEDgEDoFD4BA4BA6BQwQOgUPgEDgEDoFD4BA4BA6BQ+BwFQQOgUPgEDgEDoFDQuUPN0EjxiJxZQkAAAAASUVORK5CYII=">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💅</text></svg>">
 <style>
   :root {
@@ -50,7 +51,7 @@
   nav { display: flex; background: var(--acento-tenue); border-radius: 999px; padding: 3px; }
   nav button {
     appearance: none; border: 0; background: transparent; color: var(--suave);
-    font: inherit; font-size: 15px; padding: 7px 14px; border-radius: 999px; cursor: pointer;
+    font: inherit; font-size: 15px; min-height: 44px; padding: 0 16px; border-radius: 999px; cursor: pointer;
   }
   nav button[aria-current="true"] { background: var(--tarjeta); color: var(--acento); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 
@@ -100,6 +101,7 @@
   .lista-ajustes li { align-items: center; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 13px; padding: 10px 10px 10px 14px; }
   .lista-ajustes .nombre { flex: 1; font-size: 15px; word-break: break-all; }
   .quitar { width: 44px; height: 44px; border-radius: 11px; border: 1px solid var(--borde); background: transparent; color: var(--suave); font-size: 17px; cursor: pointer; }
+  .quitar.confirmar { width: auto; padding: 0 14px; border-color: var(--acento); color: var(--acento); font-size: 14px; font-weight: 650; }
   .segmentado { display: flex; gap: 8px; }
   .segmentado button {
     flex: 1; min-height: 50px; border-radius: 13px; border: 1px solid var(--borde);
@@ -136,7 +138,9 @@ const nav = document.querySelector("nav");
 let problema = null;
 let estado = cargar();
 let vista = estado.grupos.length === 0 ? "ajustes" : "hoy";
-let ignoradas = [];
+let borrador = "";   // lo que ella lleva escrito en el campo de pegar
+let mensaje = "";    // qué pasó al apretar «Agregar»
+let porQuitar = null; // grupo con el ✕ ya apretado una vez
 
 function formaValida(e) {
   return e && Array.isArray(e.grupos) && Array.isArray(e.hechos) &&
@@ -189,6 +193,24 @@ function aviso() {
       La cuenta de hoy se va a perder si cierras la página. Suele ser por navegación privada.</div>`;
   }
   return "";
+}
+
+function redaccion(agregados, repetidos, ignoradas) {
+  if (agregados + repetidos + ignoradas === 0) return "Pega al menos un enlace de grupo.";
+  const partes = [];
+  if (agregados > 0) partes.push(agregados === 1 ? "agregué 1 grupo" : `agregué ${agregados} grupos`);
+  if (repetidos > 0) partes.push(repetidos === 1 ? "1 ya estaba en tu lista" : `${repetidos} ya estaban en tu lista`);
+  if (ignoradas > 0) partes.push(ignoradas === 1
+    ? "dejé abajo 1 línea sin enlace de grupo"
+    : `dejé abajo ${ignoradas} líneas sin enlace de grupo`);
+  const frase = partes.join(", ") + ".";
+  return frase[0].toUpperCase() + frase.slice(1);
+}
+
+/** Guarda lo escrito antes de repintar, para no borrárselo. */
+function recordarBorrador() {
+  const campo = document.getElementById("pegar");
+  if (campo) borrador = campo.value;
 }
 
 function esc(texto) {
@@ -252,17 +274,18 @@ function vistaHoy() {
 function vistaAjustes() {
   const lista = estado.grupos.length === 0
     ? `<p class="aviso">Sin grupos todavía.</p>`
-    : `<ul class="lista-ajustes">${estado.grupos.map((g) => `<li>
+    : `<ul class="lista-ajustes">${estado.grupos.map((g) => {
+        const armado = porQuitar === g.id;
+        return `<li>
         <span class="nombre">${esc(g.nombre)}</span>
-        <button class="quitar" data-quitar="${esc(g.id)}" aria-label="Quitar">✕</button>
-      </li>`).join("")}</ul>`;
-  const n = ignoradas.length;
-  const aviso = n > 0
-    ? `<p class="aviso">Dejé abajo ${n} línea${n === 1 ? "" : "s"} sin enlace de grupo, por si querías corregirla${n === 1 ? "" : "s"}.</p>`
-    : "";
+        <button class="quitar${armado ? " confirmar" : ""}" data-quitar="${esc(g.id)}"
+          aria-label="${armado ? "Confirmar que se quita" : "Quitar"} ${esc(g.nombre)}">${armado ? "Quitar" : "✕"}</button>
+      </li>`;
+      }).join("")}</ul>`;
+  const aviso = mensaje ? `<p class="aviso">${esc(mensaje)}</p>` : "";
   return `<section>
       <h2>Agregar grupos</h2>
-      <textarea id="pegar" placeholder="Pega un enlace por línea:&#10;https://www.facebook.com/groups/123456789">${esc(ignoradas.join(String.fromCharCode(10)))}</textarea>
+      <textarea id="pegar" placeholder="Pega un enlace por línea:&#10;https://www.facebook.com/groups/123456789">${esc(borrador)}</textarea>
       <button class="primario" id="agregar">Agregar a la lista</button>
       ${aviso}
     </section>
@@ -290,12 +313,17 @@ function vistaAjustes() {
 nav.addEventListener("click", (e) => {
   const boton = e.target.closest("button[data-vista]");
   if (!boton) return;
+  recordarBorrador();
   vista = boton.dataset.vista;
-  ignoradas = [];
+  mensaje = "";
+  porQuitar = null;
   pintar();
 });
 
 main.addEventListener("click", (e) => {
+  recordarBorrador();
+  const armado = porQuitar;
+  porQuitar = null;
   const abrir = e.target.closest("[data-abrir]");
   if (abrir) {
     estado = marcar(estado, abrir.dataset.abrir, new Date());
@@ -312,7 +340,14 @@ main.addEventListener("click", (e) => {
   }
   const quitar = e.target.closest("[data-quitar]");
   if (quitar) {
-    estado = quitarGrupo(estado, quitar.dataset.quitar);
+    const id = quitar.dataset.quitar;
+    if (armado !== id) {
+      porQuitar = id;
+      pintar();
+      return;
+    }
+    estado = quitarGrupo(estado, id);
+    mensaje = "";
     guardar();
     pintar();
     return;
@@ -335,23 +370,35 @@ main.addEventListener("click", (e) => {
   }
   if (e.target.id === "agregar") {
     const campo = document.getElementById("pegar");
-    const lineas = campo.value.split("\n").map((l) => l.trim()).filter(Boolean);
+    const lineas = campo.value.split(String.fromCharCode(10)).map((l) => l.trim()).filter(Boolean);
+    const ignoradas = [];
     let agregados = 0;
-    ignoradas = [];
+    let repetidos = 0;
     for (const linea of lineas) {
       const antes = estado.grupos.length;
       estado = agregarGrupo(estado, linea);
-      if (estado.grupos.length > antes) agregados++;
+      const nuevos = estado.grupos.length - antes;
+      if (nuevos > 0) agregados += nuevos;
       else if (gruposEnTexto(linea).length === 0) ignoradas.push(linea);
+      else repetidos++;
     }
     guardar();
-    if (agregados > 0 && ignoradas.length === 0) vista = "hoy";
+    borrador = ignoradas.join(String.fromCharCode(10));
+    mensaje = redaccion(agregados, repetidos, ignoradas.length);
+    // Solo se va a Hoy si no quedó nada por corregir.
+    if (agregados > 0 && ignoradas.length === 0) {
+      vista = "hoy";
+      mensaje = "";
+    }
     pintar();
+    return;
   }
+  if (armado) pintar();
 });
 
 main.addEventListener("change", (e) => {
   if (e.target.id !== "corte") return;
+  recordarBorrador();
   const escrito = Number(e.target.value);
   if (e.target.value.trim() === "" || !Number.isFinite(escrito)) {
     pintar();
@@ -364,6 +411,7 @@ main.addEventListener("change", (e) => {
 });
 
 function alVolver() {
+  recordarBorrador();
   estado = reiniciarSiCambioDia(estado, new Date());
   guardar();
   pintar();

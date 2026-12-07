@@ -161,3 +161,32 @@ test("avance: cuenta sobre los grupos de hoy, no sobre todos", () => {
   const marcado = marcar(estado, deHoy[0].id, ahora);
   assert.deepEqual(avance(marcado, ahora), { hechos: 1, total: 2 });
 });
+
+test("gruposEnTexto: ignora rutas de Facebook que no son un grupo", () => {
+  assert.equal(normalizarGrupo("https://www.facebook.com/groups/feed/"), null);
+  assert.equal(normalizarGrupo("https://www.facebook.com/groups/discover/"), null);
+  assert.equal(normalizarGrupo("https://www.facebook.com/groups/../algo"), null);
+});
+
+test("gruposEnTexto: saca el grupo real aunque venga después de /groups/feed", () => {
+  const encontrados = gruposEnTexto(
+    "estaba en https://www.facebook.com/groups/feed/ y es https://www.facebook.com/groups/111/",
+  );
+  assert.deepEqual(encontrados.map((g) => g.id), ["111"]);
+});
+
+test("quitar un grupo y volver a agregarlo el mismo día no lo manda a republicar", () => {
+  const ahora = new Date("2026-12-05T19:00");
+  let estado = marcar(conGrupos(G1, G2), "111", ahora);
+  estado = quitarGrupo(estado, "111");
+  estado = agregarGrupo(estado, G1);
+  assert.ok(estado.hechos.includes("111"), "sigue marcado");
+  assert.deepEqual(avance(estado, ahora), { hechos: 1, total: 2 });
+});
+
+test("quitar un grupo no cuenta su marca vieja en el avance", () => {
+  const ahora = new Date("2026-12-05T19:00");
+  let estado = marcar(conGrupos(G1, G2), "111", ahora);
+  estado = quitarGrupo(estado, "111");
+  assert.deepEqual(avance(estado, ahora), { hechos: 0, total: 1 });
+});

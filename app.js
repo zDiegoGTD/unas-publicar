@@ -12,6 +12,18 @@ export const ESTADO_INICIAL = Object.freeze({
 
 const RE_GRUPO = /facebook\.com\/groups\/([A-Za-z0-9._-]+)/gi;
 
+// Rutas de Facebook que viven bajo /groups/ pero no son un grupo.
+const NO_SON_GRUPOS = new Set([
+  "feed", "discover", "create", "joins", "search", "browse",
+  "your_groups", "category", "member_requests", "invites", "notifications",
+]);
+
+/** Un id de grupo es numérico o un nombre corto; no una ruta de la app. */
+function idDeGrupo(id) {
+  if (!/[A-Za-z0-9]/.test(id)) return false;
+  return !NO_SON_GRUPOS.has(id.toLowerCase());
+}
+
 // Si cruza la hora de corte con una tanda recién empezada, la tanda sigue:
 // el día nuevo no le borra lo que acaba de publicar.
 const GRACIA_MS = 90 * 60 * 1000;
@@ -33,7 +45,7 @@ export function gruposEnTexto(texto) {
   const encontrados = [];
   for (const coincidencia of String(texto ?? "").matchAll(RE_GRUPO)) {
     const id = coincidencia[1];
-    if (vistos.has(id)) continue;
+    if (!idDeGrupo(id) || vistos.has(id)) continue;
     vistos.add(id);
     encontrados.push({ id, url: `https://www.facebook.com/groups/${id}/` });
   }
@@ -55,12 +67,11 @@ export function agregarGrupo(estado, texto, nombre) {
   return grupos === estado.grupos ? estado : { ...estado, grupos };
 }
 
+// `hechos` no se toca: si lo quita por error y lo vuelve a agregar el mismo
+// día, la marca sigue ahí y no republica. `avance` ya ignora los ids que no
+// están en la lista, así que no estorban.
 export function quitarGrupo(estado, id) {
-  return {
-    ...estado,
-    grupos: estado.grupos.filter((g) => g.id !== id),
-    hechos: estado.hechos.filter((h) => h !== id),
-  };
+  return { ...estado, grupos: estado.grupos.filter((g) => g.id !== id) };
 }
 
 /** Cambia la hora de corte sin perder lo ya publicado hoy: recalcula a qué día
