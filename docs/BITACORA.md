@@ -95,3 +95,26 @@ Queda pendiente de la decisión del usuario.
 Los tres supuestos de iOS siguen igual que en la revisión: que el toque abra la
 app de Facebook, que el repintado no cancele la navegación, y que
 `visibilitychange` dispare al volver. Solo se comprueban con el teléfono.
+
+### Hospedaje resuelto
+
+El usuario autorizó crear el repositorio público. Queda en
+<https://github.com/zDiegoGTD/unas-publicar>, rama `main` (se renombró desde
+`asistente-publicacion`), con GitHub Pages sirviendo desde la raíz.
+
+**Dirección de producción:** <https://zdiegogtd.github.io/unas-publicar/>
+
+Verificado en vivo, en el navegador a 375×812:
+
+- `index.html` y `app.js` responden 200; `app.js` con
+  `application/javascript`, así que el módulo ES carga.
+- Pegó dos enlaces (uno de `m.facebook.com` con `?ref=share`) y los guardó
+  canónicos: `https://www.facebook.com/groups/unas.valpo/`.
+- `localStorage` sobrevive a recargar la página: vuelve a abrir en Hoy con los
+  grupos puestos.
+- El `apple-touch-icon` llega en el documento.
+
+`Ruling:` Pages sirve el repositorio entero desde la raíz, no solo
+`publicar.html`. El repositorio es público de todos modos, así que separar una
+rama `gh-pages` con dos archivos no escondía nada; sirve `index.html` + `app.js`
+directo y `publicar.html` queda para mover la página a otro hospedaje.
