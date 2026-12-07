@@ -53,7 +53,7 @@
   - `avance(estado, ahora: Date) -> { hechos: number, total: number }`
   - Todas devuelven estado nuevo; ninguna muta el que recibe.
 
-- [ ] **Step 1: Escribir los tests que fallan**
+- [x] **Step 1: Escribir los tests que fallan**
 
 ```js
 // test/app.test.js  — node:test + node:assert/strict
@@ -99,23 +99,23 @@
   4 grupos, reparto mitad, uno marcado -> { hechos: 1, total: 2 }
 ```
 
-- [ ] **Step 2: Correr los tests y verificar que fallan**
+- [x] **Step 2: Correr los tests y verificar que fallan**
 
 Ejecutar: `node --test`
 Esperado: FAIL, "Cannot find module './app.js'" o similar.
 
-- [ ] **Step 3: Implementar `app.js`**
+- [x] **Step 3: Implementar `app.js`**
 
 Las firmas y los tests fijan casi todo. Dos decisiones que no fijan:
 - `claveDelDia`: restar un día cuando `ahora.getHours() < horaCorte`, y formatear en hora local, nunca en UTC.
 - `gruposDeHoy` con `reparto: "mitad"`: partir por paridad del índice del grupo contra la paridad de los días transcurridos desde la época, derivada de `claveDelDia`, para que sea determinista y alterne.
 
-- [ ] **Step 4: Correr los tests y verificar que pasan**
+- [x] **Step 4: Correr los tests y verificar que pasan**
 
 Ejecutar: `node --test`
 Esperado: PASS, todos.
 
-- [ ] **Step 5: Confirmar**
+- [x] **Step 5: Confirmar**
 
 ```bash
 git init && git add app.js test/app.test.js docs/
@@ -133,7 +133,7 @@ git commit -m "feat: logica del dia y de los grupos"
 - Consumes: todo lo que exporta `app.js` (ver Task 1).
 - Produces: nada que consuma otra tarea.
 
-- [ ] **Step 1: Construir `index.html`**
+- [x] **Step 1: Construir `index.html`**
 
 Una sola pantalla con dos vistas, Hoy y Ajustes.
 
@@ -145,15 +145,15 @@ Mecánica: al cargar, leer `localStorage["unasFb.v1"]` o `ESTADO_INICIAL`, pasar
 
 Para la pantalla de inicio: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, `apple-mobile-web-app-capable`, `apple-mobile-web-app-status-bar-style`, `theme-color`, y respeto de `env(safe-area-inset-bottom)` para que el último grupo no quede bajo la barra del iPhone.
 
-- [ ] **Step 2: Verificar en el navegador a tamaño de teléfono**
+- [x] **Step 2: Verificar en el navegador a tamaño de teléfono**
 
 Abrir `index.html` servido, viewport móvil 375x812. Comprobar: pegar tres enlaces los deja como tres botones; tocar uno lo marca y mueve el avance; deshacer lo devuelve; recargar conserva el estado.
 
-- [ ] **Step 3: Verificar el primer uso con la lista vacía** (Review Focus 5)
+- [x] **Step 3: Verificar el primer uso con la lista vacía** (Review Focus 5)
 
 Con `localStorage` limpio, la página debe abrir en Ajustes con una línea que diga qué hacer, no en un "0 de 0" que parezca el día terminado.
 
-- [ ] **Step 4: Confirmar**
+- [x] **Step 4: Confirmar**
 
 ```bash
 git add index.html && git commit -m "feat: pagina de checklist de grupos"
@@ -170,7 +170,7 @@ git add index.html && git commit -m "feat: pagina de checklist de grupos"
 - Consumes: la URL donde quede hospedada la página.
 - Produces: nada.
 
-- [ ] **Step 1: Escribir `docs/INSTALACION.md`**
+- [x] **Step 1: Escribir `docs/INSTALACION.md`**
 
 Para alguien que no sabe qué es un Atajo. Cuatro partes, en orden, con los nombres exactos de los menús de iOS:
 1. **El álbum:** crear "Uñas - publicar" en Fotos y meter la imagen de precios. Qué hacer cuando cambien los precios.
@@ -179,7 +179,7 @@ Para alguien que no sabe qué es un Atajo. Cuatro partes, en orden, con los nomb
 4. **La pantalla de inicio:** abrir la URL en Safari, Compartir, "Añadir a pantalla de inicio".
 Y al final, la rutina diaria en cinco líneas: suena, abre, toca grupo, publica, vuelve, siguiente.
 
-- [ ] **Step 2: Confirmar**
+- [x] **Step 2: Confirmar**
 
 ```bash
 git add docs/INSTALACION.md && git commit -m "docs: instalacion en el iPhone"

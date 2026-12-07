@@ -24,34 +24,57 @@ importa cuál es la foto.
 
 ## 2. Poner la página en internet
 
-La página son dos archivos: `index.html` y `app.js`. Hay que dejarlos en
-internet para que el teléfono los pueda abrir. Es gratis y no caduca.
+La página entera cabe en **un solo archivo**: `publicar.html`. Ese es el que se
+sube, y nada más. Los demás archivos de la carpeta (`app.js`, `index.html`,
+`serve.mjs`, `test/`, `docs/`) son para desarrollo.
 
-**Sube solo esos dos archivos.** El resto de la carpeta (`serve.mjs`, `test/`,
-`docs/`, `package.json`) es para desarrollo y no hace falta.
+> Si algún día se edita `index.html` o `app.js`, hay que volver a generarlo:
+> `node construir.mjs`. Nunca editar `publicar.html` a mano.
 
-### Opción A: GitHub Pages
+### Opción A: GitHub Pages — la recomendada
+
+Es la única que da una dirección limpia y propia, y la única con la que el
+ícono en la pantalla de inicio queda como una app de verdad, sin la barra del
+navegador.
 
 1. Crea una cuenta en [github.com](https://github.com) si no tienes.
 2. **New repository** → nombre `unas-publicar` → **Public** → Create.
 3. En el repositorio vacío, **uploading an existing file** → arrastra
-   `index.html` y `app.js` → **Commit changes**.
+   `publicar.html` → **renómbralo a `index.html`** antes de confirmar →
+   **Commit changes**.
 4. **Settings** → **Pages** (menú de la izquierda) → en *Branch* elige `main`
    y la carpeta `/ (root)` → **Save**.
-5. Espera un minuto y recarga esa misma pantalla: arriba aparece la dirección,
+5. Espera un minuto y recarga esa misma pantalla: arriba sale la dirección,
    algo como `https://tuusuario.github.io/unas-publicar/`.
 
 Esa dirección es la que usas en los pasos 3 y 4. Anótala.
 
-### Opción B: Netlify Drop (sin git)
+### Opción B: Netlify Drop — sin cuenta de GitHub
 
 1. Entra a [app.netlify.com/drop](https://app.netlify.com/drop).
-2. Arrastra una carpeta que tenga **solo** `index.html` y `app.js`.
+2. Arrastra una carpeta que tenga **solo** `publicar.html`, renombrado a
+   `index.html`.
 3. Te da una dirección al instante. Crea la cuenta gratuita cuando te lo pida,
    o el sitio se borra en unas horas.
 
----
+### Opción C: el artefacto de Claude — para probarla hoy mismo
 
+La página ya está publicada como artefacto, lista para abrir:
+
+<https://claude.ai/artifact/YWP5gwZVs7qBedsXCJKdqU>
+
+Por ahora solo la ve la cuenta que la publicó. Para que la abra otra persona:
+entra a esa dirección, botón **Share** → **Anyone with the link**.
+
+Sirve para probar el flujo completo hoy, sin crear ninguna cuenta. Tiene dos
+peros frente a la opción A:
+
+- Se abre dentro del visor de Claude, con su barra arriba. Al añadirla a la
+  pantalla de inicio queda esa barra, no una app limpia.
+- La página corre dentro de un marco aislado, así que el toque a un grupo pasa
+  por un salto extra antes de llegar a la app de Facebook.
+
+Para el uso diario, mejor la opción A.
 ## 3. El Atajo que la despierta a la hora
 
 Esto es lo que hace que no tenga que acordarse.
@@ -83,7 +106,9 @@ Para que la pueda abrir sin el Atajo, y para que se vea como una app.
 3. Baja y toca **Añadir a pantalla de inicio**.
 4. Ponle de nombre **Publicar** → **Añadir**.
 
-El ícono va a ser una miniatura de la página. Es cosmético.
+El ícono es una gota de esmalte sobre fondo frambuesa: la página lo trae.
+(Con la opción C el ícono puede salir distinto, porque lo pone el visor de
+Claude y no la página.)
 
 ---
 

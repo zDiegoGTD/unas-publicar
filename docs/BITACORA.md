@@ -38,3 +38,60 @@ Final: minor (deferido): M6 el ✕ de quitar un grupo no pide confirmación.
 Final: minor (deferido): M7 el charset de RE_GRUPO acepta ids que no son grupos (feed, .., -).
 Final: minor (deferido): M9 sin apple-touch-icon; el ícono de la pantalla de inicio será una miniatura.
 Final: minor (deferido): M10 los checkboxes del plan quedaron sin marcar.
+
+---
+
+## 2026-12-06 · Cierre: menores, archivo único y hospedaje
+
+El usuario pidió dejarlo funcional. Se cerraron los nueve menores que la
+revisión final había diferido:
+
+- **M1** — pestañas Hoy/Ajustes a 44 px de alto (medido: 44 px).
+- **M3** — «Agregar» ahora reporta: agregados, repetidos e ignoradas, en una
+  frase. Verificado: «Agregué 3 grupos, 1 ya estaba en tu lista, dejé abajo 2
+  líneas sin enlace de grupo.»
+- **M4** — lo escrito en el campo sobrevive al cambio de pestaña, a quitar un
+  grupo, a cambiar la hora y a volver de Facebook (`recordarBorrador()`).
+- **M5** — la suite corre en Pacific/Kiritimati, Pacific/Niue, America/Santiago,
+  Asia/Kolkata y UTC: 27/27 en las cinco. No había dependencia real de la zona.
+- **M6** — quitar un grupo pide confirmación en dos toques.
+  `Ruling:` no se usa `confirm()`: el visor de artefactos lo ignora, y la página
+  tiene que funcionar igual ahí. El segundo toque es sobre el mismo botón, que
+  cambia de ✕ a «Quitar»; cualquier otro toque lo desarma.
+  Además `quitarGrupo` ya no borra la marca del día. `avance` ya ignoraba los
+  ids que no están en la lista, así que no estorban, y recuperar un grupo
+  quitado por error no lo manda a republicar.
+- **M7** — `NO_SON_GRUPOS` descarta `/groups/feed`, `/discover`, `/create` y
+  demás rutas de la app; un id sin ninguna letra ni dígito (`..`, `-`) tampoco
+  pasa.
+- **M9** — ícono PNG de 180×180 (gota de esmalte, tangente al círculo para que
+  la unión no haga esquina), generado por `icono.mjs` e incrustado como
+  `apple-touch-icon`.
+- **M10** — pasos del plan marcados.
+
+M2 y M8 ya se habían arreglado en la revisión anterior.
+
+### Nuevo: `construir.mjs`
+
+`Ruling:` el entregable para hospedar es un solo archivo. `app.js` sigue siendo
+la fuente de verdad y lo que prueban los tests; `construir.mjs` lo incrusta en
+`index.html` y escribe `publicar.html`. Dos archivos obligaban a la manicurista
+a subir dos cosas y a que el hospedaje sirviera módulos ES por ruta relativa;
+uno se arrastra a cualquier parte.
+
+### Hospedaje
+
+Publicada como artefacto de Claude:
+<https://claude.ai/artifact/YWP5gwZVs7qBedsXCJKdqU> — privada hasta que el
+dueño la comparta. Sirve para probar el flujo hoy, pero se abre dentro del
+visor, así que el ícono de pantalla de inicio no queda como app limpia.
+
+GitHub Pages sigue siendo la opción recomendada para el uso diario. Intentado
+con `gh repo create --public`: **bloqueado por el clasificador de la sesión**.
+Queda pendiente de la decisión del usuario.
+
+### Lo que sigue sin verificarse
+
+Los tres supuestos de iOS siguen igual que en la revisión: que el toque abra la
+app de Facebook, que el repintado no cancele la navegación, y que
+`visibilitychange` dispare al volver. Solo se comprueban con el teléfono.
