@@ -443,8 +443,10 @@ function vistaHoy() {
         <a class="grupo" href="${esc(porPublicar[0].url)}" target="_blank" rel="noreferrer" data-lote="1">
           <span class="titulo">${porPublicar.length} grupos de una vez</span>
           <span class="detalle">Entra a <b>${esc(porPublicar[0].nombre)}</b>, toca
-            <b>Vender algo</b>, sube la foto y marca las casillas de los otros
-            ${porPublicar.length - 1} grupos antes de publicar.</span>
+            <b>Vender algo</b>, sube la foto y ${porPublicar.length === 2
+              ? "marca la casilla del otro grupo"
+              : `marca las casillas de los otros ${porPublicar.length - 1} grupos`}
+            antes de publicar.</span>
           <span class="flecha">abrir →</span>
         </a>
       </li></ul>`);
