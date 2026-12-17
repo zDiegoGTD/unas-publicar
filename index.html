@@ -79,6 +79,19 @@
     color: var(--suave); font-size: 19px; cursor: pointer;
   }
 
+  li.lote { flex-direction: column; }
+  li.lote a.grupo { flex-direction: column; align-items: stretch; gap: 6px; min-height: 0;
+    padding: 16px; background: var(--acento-tenue); border-color: var(--acento); }
+  li.lote .titulo { font-size: 18px; font-weight: 700; color: var(--acento); letter-spacing: -0.01em; }
+  li.lote .detalle { font-size: 14px; font-weight: 400; color: var(--suave); line-height: 1.4; }
+  li.lote .flecha { align-self: flex-end; }
+  .confirmar { background: var(--acento-tenue); border: 1px solid var(--acento); border-radius: 16px; padding: 18px; }
+  .confirmar p { margin: 0 0 12px; font-size: 15px; }
+  .secundario { width: 100%; min-height: 48px; margin-top: 8px; border-radius: 14px;
+    border: 1px solid var(--borde); background: transparent; color: var(--suave); font: inherit; cursor: pointer; }
+  .venta { height: 44px; padding: 0 12px; border-radius: 11px; border: 1px solid var(--borde);
+    background: transparent; color: var(--suave); font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .venta[aria-pressed="true"] { border-color: var(--acento); background: var(--acento-tenue); color: var(--acento); font-weight: 650; }
   .cerrado { background: var(--acento-tenue); border-radius: 18px; padding: 22px; text-align: center; }
   .cerrado p { margin: 0; }
   .cerrado .grande { font-size: 40px; margin-bottom: 8px; }
@@ -129,6 +142,7 @@
 import {
   ESTADO_INICIAL, agregarGrupo, quitarGrupo, reiniciarSiCambioDia,
   gruposDeHoy, marcar, desmarcar, avance, cambiarHoraCorte, gruposEnTexto,
+  marcarVenta, tandaDeHoy, marcarVarios,
 } from "./app.js";
 
 const CLAVE = "unasFb.v1";
@@ -141,6 +155,7 @@ let vista = estado.grupos.length === 0 ? "ajustes" : "hoy";
 let borrador = "";   // lo que ella lleva escrito en el campo de pegar
 let mensaje = "";    // qué pasó al apretar «Agregar»
 let porQuitar = null; // grupo con el ✕ ya apretado una vez
+let loteAbierto = false; // ya tocó el lote y está en Facebook haciendo el anuncio
 
 function formaValida(e) {
   return e && Array.isArray(e.grupos) && Array.isArray(e.hechos) &&
@@ -235,8 +250,9 @@ function vistaHoy() {
     return `<div class="vacio"><b>Todavía no hay grupos.</b><br>
       Entra a <b>Ajustes</b> y pega los enlaces de los grupos donde quieres publicar.</div>`;
   }
-  const hoy = gruposDeHoy(estado, new Date());
-  const { hechos, total } = avance(estado, new Date());
+  const ahora = new Date();
+  const hoy = gruposDeHoy(estado, ahora);
+  const { hechos, total } = avance(estado, ahora);
   if (total === 0) {
     return `<div class="cerrado">
       <p class="grande">😴</p>
@@ -254,7 +270,30 @@ function vistaHoy() {
   const reparto = estado.reparto === "mitad"
     ? `Hoy te tocan ${total} de tus ${estado.grupos.length} grupos.`
     : "Adjunta la foto desde el álbum «Uñas - publicar»: sale primera en Recientes.";
-  const filas = hoy.map((g) => {
+  // Los grupos de compra-venta van en un solo anuncio: «Vender algo» deja
+  // marcar las casillas de los demás. Solo vale la pena con dos o más.
+  const { lote } = tandaDeHoy(estado, ahora);
+  const porPublicar = lote.filter((g) => !estado.hechos.includes(g.id));
+  const hayLote = porPublicar.length >= 2;
+  const enLote = new Set(hayLote ? porPublicar.map((g) => g.id) : []);
+  const tarjetaLote = !hayLote ? "" : (loteAbierto
+    ? `<div class="confirmar">
+        <p><b>¿Quedó publicado el anuncio?</b><br>
+        Si marcaste las casillas de los ${porPublicar.length} grupos antes de publicar,
+        los tacho todos de una vez.</p>
+        <button class="primario" id="lote-listo">Sí, los ${porPublicar.length} quedaron</button>
+        <button class="secundario" id="lote-volver">Todavía no</button>
+      </div>`
+    : `<ul><li class="lote">
+        <a class="grupo" href="${esc(porPublicar[0].url)}" target="_blank" rel="noreferrer" data-lote="1">
+          <span class="titulo">${porPublicar.length} grupos de una vez</span>
+          <span class="detalle">Entra a <b>${esc(porPublicar[0].nombre)}</b>, toca
+            <b>Vender algo</b>, sube la foto y marca las casillas de los otros
+            ${porPublicar.length - 1} grupos antes de publicar.</span>
+          <span class="flecha">abrir →</span>
+        </a>
+      </li></ul>`);
+  const filas = hoy.filter((g) => !enLote.has(g.id)).map((g) => {
     const hecho = estado.hechos.includes(g.id);
     return `<li class="${hecho ? "hecho" : ""}">
       <a class="grupo" href="${esc(g.url)}" target="_blank" rel="noreferrer" data-abrir="${esc(g.id)}">
@@ -268,7 +307,8 @@ function vistaHoy() {
   return `<p class="avance">Publicaste en <em>${hechos} de ${total}</em></p>
     <p class="nota">${esc(reparto)}</p>
     <div class="barra"><i style="width:${pct}%"></i></div>
-    <ul>${filas}</ul>`;
+    ${tarjetaLote}
+    ${filas ? `<ul>${filas}</ul>` : ""}`;
 }
 
 function vistaAjustes() {
@@ -278,6 +318,8 @@ function vistaAjustes() {
         const armado = porQuitar === g.id;
         return `<li>
         <span class="nombre">${esc(g.nombre)}</span>
+        <button class="venta" data-venta="${esc(g.id)}" aria-pressed="${g.venta ? "true" : "false"}"
+          aria-label="Marcar ${esc(g.nombre)} como grupo de compra-venta">venta</button>
         <button class="quitar${armado ? " confirmar" : ""}" data-quitar="${esc(g.id)}"
           aria-label="${armado ? "Confirmar que se quita" : "Quitar"} ${esc(g.nombre)}">${armado ? "Quitar" : "✕"}</button>
       </li>`;
@@ -292,6 +334,9 @@ function vistaAjustes() {
     <section>
       <h2>Mis grupos (${estado.grupos.length})</h2>
       ${lista}
+      <p class="aviso">Marca <b>venta</b> en los grupos de compra y venta. En esos,
+        Facebook deja publicar un anuncio en todos a la vez: te los junto en una
+        sola tarjeta y te ahorras entrar uno por uno.</p>
     </section>
     <section>
       <h2>Hora en que empieza el día</h2>
@@ -324,6 +369,34 @@ main.addEventListener("click", (e) => {
   recordarBorrador();
   const armado = porQuitar;
   porQuitar = null;
+  const abrirLote = e.target.closest("[data-lote]");
+  if (abrirLote) {
+    loteAbierto = true;
+    setTimeout(pintar, 0);
+    return;
+  }
+  if (e.target.id === "lote-listo") {
+    const ahora = new Date();
+    const { lote } = tandaDeHoy(estado, ahora);
+    estado = marcarVarios(estado, lote.map((g) => g.id), ahora);
+    loteAbierto = false;
+    guardar();
+    pintar();
+    return;
+  }
+  if (e.target.id === "lote-volver") {
+    loteAbierto = false;
+    pintar();
+    return;
+  }
+  const venta = e.target.closest("[data-venta]");
+  if (venta) {
+    const g = estado.grupos.find((x) => x.id === venta.dataset.venta);
+    estado = marcarVenta(estado, venta.dataset.venta, !(g && g.venta));
+    guardar();
+    pintar();
+    return;
+  }
   const abrir = e.target.closest("[data-abrir]");
   if (abrir) {
     estado = marcar(estado, abrir.dataset.abrir, new Date());

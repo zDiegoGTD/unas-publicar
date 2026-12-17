@@ -24,6 +24,11 @@ de ella.
 - **El día no empieza a medianoche.** Empieza a la *hora de corte* que ella
   elija, para que cruzar las 00:00 a media tanda no le borre el avance. Hay
   además una gracia de 90 minutos por si cruza la hora de corte publicando.
+- **Los grupos de compra-venta van en lote.** Facebook no deja publicar un post
+  normal en varios grupos a la vez, pero sí un anuncio de compra-venta: al
+  crearlo con «Vender algo» se marcan casillas de los demás grupos de
+  compra-venta. La página junta esos grupos en una sola tarjeta y los tacha
+  todos con un toque. Los demás siguen uno por uno.
 - **Reparto opcional en dos días.** El balde sale de un hash del id del grupo,
   no de su posición, así que agregar o quitar grupos no deja a ninguno sin
   publicar nunca.

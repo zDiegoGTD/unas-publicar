@@ -118,3 +118,73 @@ Verificado en vivo, en el navegador a 375×812:
 `publicar.html`. El repositorio es público de todos modos, así que separar una
 rama `gh-pages` con dos archivos no escondía nada; sirve `index.html` + `app.js`
 directo y `publicar.html` queda para mover la página a otro hospedaje.
+
+---
+
+## 2026-12-17 · El lote de compra-venta
+
+El usuario volvió sobre la objeción del principio: «la idea es ahorrar tiempo y
+que sea todo un proceso más rápido y sencillo». Justo. Antes de defender el
+diseño, se investigó si Facebook ofrece hoy algo más rápido.
+
+### Lo que se encontró
+
+Las fuentes de blogs se contradicen, así que vale la del propio Facebook
+(`facebook.com/help/1557451221155310`):
+
+- **Post normal en varios grupos a la vez: no existe.** La opción que había fue
+  retirada. Hay que ir uno por uno.
+- **Anuncio de compra-venta en varios grupos a la vez: sí existe.** Al crear el
+  anuncio con «Vender algo» dentro de un grupo de compra-venta, el paso de
+  audiencia muestra casillas con los otros grupos de compra-venta a los que ella
+  pertenece. Las fuentes de terceros hablan de un tope de 20.
+- Facebook aclara que después hay que **editar o borrar cada publicación por
+  separado**.
+- La API de Grupos la retiró Meta en abril de 2024, lo que confirma la decisión
+  original de no automatizar.
+
+`Ruling:` se construye el lote. Es la única mejora real disponible y viene del
+propio Facebook, no de un truco. Degrada bien: si ella no marca ningún grupo
+como de venta, la página se comporta exactamente como antes.
+
+### Diseño
+
+- `grupo.venta` (bool), `marcarVenta`, `tandaDeHoy` → `{ lote, sueltos }`,
+  `marcarVarios`.
+- **Un solo grupo de venta no arma lote.** No se gana nada con el anuncio y
+  conviene tratarlo como los demás. Está en las pruebas.
+- El lote respeta el reparto en dos días: sale de `gruposDeHoy`, no de la lista
+  completa.
+- `Ruling:` la tarjeta **no marca al tocarla**, al revés que los grupos sueltos.
+  Marcar siete grupos de golpe por un toque accidental es mucho peor que marcar
+  uno. Tocarla abre Facebook y deja la tarjeta en «¿Quedó publicado el anuncio?»
+  con **Sí, los N quedaron** y **Todavía no**.
+- `loteAbierto` no se guarda en disco: si la página se recarga, vuelve al estado
+  de «sin publicar», que es el lado seguro.
+
+### Bug encontrado probando
+
+Un enlace con caracteres fuera de `[A-Za-z0-9._-]` —
+`facebook.com/groups/ventauñas1` — se **recortaba** a `ventau` y creaba un grupo
+falso con un enlace que no lleva a ninguna parte, en silencio. Peor: tres
+enlaces distintos con `ñ` colapsaban en el mismo id y quedaba uno solo.
+
+Arreglado: `RE_GRUPO` ahora captura el segmento entero de la ruta y `idDeGrupo`
+lo valida completo. Un id inválido se rechaza, así que la línea cae en
+«ignoradas» y ella la ve. Tres pruebas nuevas lo cubren.
+
+### Verificado en el navegador a 375×812
+
+Cinco grupos, tres marcados como venta: sale la tarjeta «3 grupos de una vez»
+con el enlace al primero y los otros dos sueltos abajo. Tocarla pasa a la
+confirmación sin marcar nada. «Todavía no» vuelve a la tarjeta con `hechos`
+vacío. «Sí, los 3 quedaron» deja `hechos` con los tres y el avance en 3 de 5.
+Deshacer uno baja a 1 pendiente y la tarjeta desaparece (pasa a fila suelta);
+deshacer el segundo la trae de vuelta diciendo «2 grupos de una vez».
+
+41 pruebas, todas pasan.
+
+### Lo que sigue sin probarse
+
+Nadie ha confirmado en el teléfono de ella que sus grupos ofrezcan «Vender
+algo», ni cuántos deja marcar. Los tres supuestos de iOS siguen igual.

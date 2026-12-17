@@ -122,20 +122,63 @@ Esto se hace una vez, desde el teléfono, y se puede cambiar cuando quiera.
 Para sacar el enlace de un grupo: entra al grupo en Facebook, toca los tres
 puntos, **Compartir** → **Copiar enlace**.
 
-En esa misma pantalla puede cambiar la **hora en que empieza el día** (si
+En esa misma pantalla marca los grupos de **venta** (ver la sección de
+arriba), y puede cambiar la **hora en que empieza el día** (si
 publica a las 19:00, déjala en 18) y elegir entre **todos los grupos cada día**
 o **repartidos en dos días**.
+
+---
+
+## Marcar los grupos de compra y venta
+
+**Esto es lo que más tiempo ahorra.** Facebook no deja publicar un post normal
+en varios grupos a la vez, pero sí deja publicar **un anuncio de compra-venta**
+en varios grupos de compra-venta de una sola vez: hasta veinte, marcando
+casillas.
+
+Así que en Ajustes, al lado de cada grupo hay un botón **venta**. Márcalo en
+los grupos que sean de compra y venta.
+
+**Cómo saber cuáles son:** entra al grupo en Facebook. Si arriba, donde se
+escribe, aparece **Vender algo** (o *Sell Something*) además de la caja normal,
+es de compra-venta. Si solo hay la caja de «Escribe algo», no lo es.
+
+Cuando haya **dos o más** marcados, la página los junta en una sola tarjeta
+arriba de la lista: *«3 grupos de una vez»*. Un solo grupo marcado no arma
+tarjeta, porque no se gana nada.
+
+### Cómo se publica el anuncio
+
+1. Toca la tarjeta. Se abre el primero de esos grupos.
+2. Toca **Vender algo**.
+3. Ponle un título (*Manicura*), un precio (el más barato, o 0), y sube la foto
+   de precios desde el álbum.
+4. **Antes de publicar**, baja: hay una lista de tus otros grupos de
+   compra-venta con casillas. Marca los que te interesen.
+5. Publica.
+6. Vuelve a la página y toca **Sí, los N quedaron**. Se tachan todos juntos.
+
+Los grupos que no son de compra-venta siguen uno por uno, como antes.
+
+**Dos cosas que conviene saber:**
+
+- Para **editar o borrar** el anuncio después, hay que hacerlo en cada grupo
+  por separado. Facebook no los edita juntos.
+- Un anuncio de compra-venta **se queda publicado**; no es como un post que se
+  hunde en el muro en un día. En esos grupos puede que no haga falta repetirlo
+  a diario: con renovarlo de vez en cuando basta, y molesta menos a los admins.
 
 ---
 
 ## La rutina de todos los días
 
 1. A la hora, el teléfono abre la página solo.
-2. Toca el primer grupo de la lista: se abre Facebook en ese grupo.
-3. Toca el campo de publicar, toca el ícono de foto, elige la foto (es la
-   primera), **Publicar**.
+2. Si arriba sale la tarjeta de **N grupos de una vez**, empieza por ahí: es un
+   anuncio y cubre varios grupos de golpe. Al volver, **Sí, los N quedaron**.
+3. Después los sueltos: toca uno, se abre Facebook en ese grupo, toca el campo
+   de publicar, el ícono de foto, elige la foto (es la primera), **Publicar**.
 4. Vuelve a la página. Ese grupo ya quedó tachado.
-5. Siguiente grupo, hasta que diga **Listo por hoy**.
+5. Siguiente, hasta que diga **Listo por hoy**.
 
 Si toca un grupo y al final no publica, el botón **↺** al lado lo desmarca.
 

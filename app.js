@@ -10,7 +10,7 @@ export const ESTADO_INICIAL = Object.freeze({
   ultimaActividad: null,
 });
 
-const RE_GRUPO = /facebook\.com\/groups\/([A-Za-z0-9._-]+)/gi;
+const RE_GRUPO = /facebook\.com\/groups\/([^\s/?#&"'<>]+)/gi;
 
 // Rutas de Facebook que viven bajo /groups/ pero no son un grupo.
 const NO_SON_GRUPOS = new Set([
@@ -20,6 +20,7 @@ const NO_SON_GRUPOS = new Set([
 
 /** Un id de grupo es numérico o un nombre corto; no una ruta de la app. */
 function idDeGrupo(id) {
+  if (!/^[A-Za-z0-9._-]+$/.test(id)) return false;
   if (!/[A-Za-z0-9]/.test(id)) return false;
   return !NO_SON_GRUPOS.has(id.toLowerCase());
 }
@@ -62,7 +63,7 @@ export function agregarGrupo(estado, texto, nombre) {
   let grupos = estado.grupos;
   for (const grupo of gruposEnTexto(texto)) {
     if (grupos.some((g) => g.id === grupo.id)) continue;
-    grupos = [...grupos, { id: grupo.id, nombre: nombre || grupo.id, url: grupo.url }];
+    grupos = [...grupos, { id: grupo.id, nombre: nombre || grupo.id, url: grupo.url, venta: false }];
   }
   return grupos === estado.grupos ? estado : { ...estado, grupos };
 }
@@ -103,11 +104,41 @@ export function gruposDeHoy(estado, ahora) {
   return estado.grupos.filter((g) => balde(g.id) === paridad);
 }
 
+/** Marca o desmarca un grupo como de compra-venta. */
+export function marcarVenta(estado, id, venta) {
+  return {
+    ...estado,
+    grupos: estado.grupos.map((g) => (g.id === id ? { ...g, venta: Boolean(venta) } : g)),
+  };
+}
+
+/** Separa lo que toca hoy en dos: el `lote` de compra-venta, que va en un
+ *  solo anuncio con «Vender algo» marcando casillas, y los `sueltos`, que hay
+ *  que abrir uno por uno. Un grupo de venta solo no es lote: no se gana nada
+ *  con el anuncio y conviene tratarlo como los demás. */
+export function tandaDeHoy(estado, ahora) {
+  const hoy = gruposDeHoy(estado, ahora);
+  const venta = hoy.filter((g) => g.venta);
+  if (venta.length < 2) return { lote: [], sueltos: hoy };
+  return { lote: venta, sueltos: hoy.filter((g) => !g.venta) };
+}
+
 export function marcar(estado, id, ahora) {
   const dia = estado.dia ?? claveDelDia(ahora, estado.horaCorte);
   const ultimaActividad = ahora.toISOString();
   if (estado.hechos.includes(id)) return { ...estado, dia, ultimaActividad };
   return { ...estado, dia, ultimaActividad, hechos: [...estado.hechos, id] };
+}
+
+/** Marca varios de una vez: el lote entero cuando publicó el anuncio. */
+export function marcarVarios(estado, ids, ahora) {
+  const nuevos = ids.filter((id) => !estado.hechos.includes(id));
+  return {
+    ...estado,
+    dia: estado.dia ?? claveDelDia(ahora, estado.horaCorte),
+    ultimaActividad: ahora.toISOString(),
+    hechos: [...estado.hechos, ...nuevos],
+  };
 }
 
 export function desmarcar(estado, id, ahora) {

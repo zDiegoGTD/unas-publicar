@@ -13,6 +13,9 @@ import {
   avance,
   cambiarHoraCorte,
   gruposEnTexto,
+  marcarVenta,
+  tandaDeHoy,
+  marcarVarios,
 } from "../app.js";
 
 const G1 = "https://www.facebook.com/groups/111/";
@@ -189,4 +192,105 @@ test("quitar un grupo no cuenta su marca vieja en el avance", () => {
   let estado = marcar(conGrupos(G1, G2), "111", ahora);
   estado = quitarGrupo(estado, "111");
   assert.deepEqual(avance(estado, ahora), { hechos: 0, total: 1 });
+});
+
+// --- Lote de compra-venta -------------------------------------------------
+// Facebook sí deja publicar un anuncio en varios grupos de compra-venta de una
+// sola vez («Vender algo» → marcar casillas). Para esos grupos no hay que ir
+// uno por uno: van en un lote.
+
+test("agregarGrupo: un grupo nuevo no es de compra-venta", () => {
+  assert.equal(agregarGrupo(ESTADO_INICIAL, G1).grupos[0].venta, false);
+});
+
+test("marcarVenta: cambia solo el grupo indicado", () => {
+  const estado = marcarVenta(conGrupos(G1, G2), "111", true);
+  assert.deepEqual(estado.grupos.map((g) => g.venta), [true, false]);
+});
+
+test("marcarVenta: no muta el estado que recibe", () => {
+  const antes = conGrupos(G1, G2);
+  marcarVenta(antes, "111", true);
+  assert.equal(antes.grupos[0].venta, false);
+});
+
+test("tandaDeHoy: sin grupos de venta, todos van sueltos", () => {
+  const { lote, sueltos } = tandaDeHoy(conGrupos(G1, G2), new Date("2026-12-17T19:00"));
+  assert.deepEqual(lote, []);
+  assert.deepEqual(sueltos.map((g) => g.id), ["111", "222"]);
+});
+
+test("tandaDeHoy: un solo grupo de venta no arma lote, va suelto", () => {
+  const estado = marcarVenta(conGrupos(G1, G2), "111", true);
+  const { lote, sueltos } = tandaDeHoy(estado, new Date("2026-12-17T19:00"));
+  assert.deepEqual(lote, [], "un grupo solo no se publica en lote");
+  assert.deepEqual(sueltos.map((g) => g.id), ["111", "222"]);
+});
+
+test("tandaDeHoy: dos o más grupos de venta arman el lote", () => {
+  let estado = marcarVenta(conGrupos(G1, G2, G3), "111", true);
+  estado = marcarVenta(estado, "333", true);
+  const { lote, sueltos } = tandaDeHoy(estado, new Date("2026-12-17T19:00"));
+  assert.deepEqual(lote.map((g) => g.id), ["111", "333"]);
+  assert.deepEqual(sueltos.map((g) => g.id), ["222"]);
+});
+
+test("tandaDeHoy: el lote respeta el reparto en dos días", () => {
+  let estado = { ...conGrupos(G1, G2, G3, G4), reparto: "mitad" };
+  for (const id of ["111", "222", "333", "444"]) estado = marcarVenta(estado, id, true);
+  const hoy = tandaDeHoy(estado, new Date("2026-12-17T19:00"));
+  const deHoy = gruposDeHoy(estado, new Date("2026-12-17T19:00")).map((g) => g.id);
+  assert.deepEqual(hoy.lote.map((g) => g.id), deHoy, "el lote es exactamente lo que toca hoy");
+});
+
+test("marcarVarios: marca todos los ids de una vez", () => {
+  const ahora = new Date("2026-12-17T19:00");
+  const estado = marcarVarios(conGrupos(G1, G2, G3), ["111", "333"], ahora);
+  assert.deepEqual(estado.hechos, ["111", "333"]);
+  assert.equal(estado.ultimaActividad, ahora.toISOString());
+});
+
+test("marcarVarios: no duplica los que ya estaban marcados", () => {
+  const ahora = new Date("2026-12-17T19:00");
+  let estado = marcar(conGrupos(G1, G2), "111", ahora);
+  estado = marcarVarios(estado, ["111", "222"], ahora);
+  assert.deepEqual(estado.hechos, ["111", "222"]);
+});
+
+test("marcarVarios: con el lote completo el avance queda lleno", () => {
+  const ahora = new Date("2026-12-17T19:00");
+  let estado = marcarVenta(conGrupos(G1, G2), "111", true);
+  estado = marcarVenta(estado, "222", true);
+  const { lote } = tandaDeHoy(estado, ahora);
+  estado = marcarVarios(estado, lote.map((g) => g.id), ahora);
+  assert.deepEqual(avance(estado, ahora), { hechos: 2, total: 2 });
+});
+
+test("quitarGrupo: quitar uno del lote lo saca del lote", () => {
+  let estado = marcarVenta(conGrupos(G1, G2, G3), "111", true);
+  estado = marcarVenta(estado, "222", true);
+  estado = quitarGrupo(estado, "111");
+  const { lote } = tandaDeHoy(estado, new Date("2026-12-17T19:00"));
+  assert.deepEqual(lote, [], "queda uno solo, ya no es lote");
+});
+
+test("gruposEnTexto: un enlace con caracteres raros se rechaza, no se corta", () => {
+  // Antes, /unas-ñ-valpo se recortaba a «unas-» y creaba un grupo falso cuyo
+  // enlace no llevaba a ninguna parte. Mejor ignorarlo y que ella lo vea.
+  assert.equal(normalizarGrupo("https://www.facebook.com/groups/unas-ñ-valpo"), null);
+});
+
+test("gruposEnTexto: dos enlaces raros distintos no colapsan en uno solo", () => {
+  const encontrados = gruposEnTexto(
+    "https://www.facebook.com/groups/uñas1 https://www.facebook.com/groups/uñas2",
+  );
+  assert.deepEqual(encontrados, []);
+});
+
+test("gruposEnTexto: el id termina donde termina la ruta", () => {
+  assert.deepEqual(normalizarGrupo("https://www.facebook.com/groups/123/?ref=share&x=1"), {
+    id: "123",
+    url: "https://www.facebook.com/groups/123/",
+  });
+  assert.equal(normalizarGrupo("https://www.facebook.com/groups/456#top").id, "456");
 });
