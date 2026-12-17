@@ -188,3 +188,63 @@ deshacer el segundo la trae de vuelta diciendo «2 grupos de una vez».
 
 Nadie ha confirmado en el teléfono de ella que sus grupos ofrezcan «Vender
 algo», ni cuántos deja marcar. Los tres supuestos de iOS siguen igual.
+
+---
+
+## 2026-12-17 (tarde) · «Es solo una imagen, hazlo más rápido»
+
+El usuario precisó el objetivo: no hay texto que escribir, solo una foto que ya
+lleva los precios dentro. Se buscó la ruta más rápida para «una imagen, muchos
+grupos» en iPhone.
+
+### Lo que se descartó, y por qué
+
+- **Un post normal en varios grupos a la vez:** no existe. Lo confirma el
+  silencio del centro de ayuda y la retirada de la API de Grupos (abril 2024).
+  Un hilo de usuarios de AppleVis llega a la misma conclusión a mano.
+- **Apps de «auto group poster»:** prometen lo que la API ya no permite.
+  Verificarlas es imposible y usarlas arriesga la cuenta personal, que es
+  justamente lo que este proyecto decidió no arriesgar el primer día.
+- **El menú Compartir del iPhone (Fotos → Compartir → Facebook):** abre el
+  compositor con la foto puesta, pero igual hay que elegir destino y publicar.
+  No ahorra toques.
+
+### Compartir en cadena: evaluado y documentado, no adoptado
+
+Publicar la foto una vez en el perfil como **Pública** y después
+**Compartir → Grupo** en cada grupo es más rápido por grupo (unos cuatro
+toques, sin elegir la foto, sin salir de Facebook).
+
+`Ruling:` se documenta como alternativa pero no se adopta como ruta principal.
+En el grupo aparece como «compartió una publicación» con la imagen más chica,
+no como una foto; se ve peor y hay grupos que no permiten compartidas. Para
+promocionar, la foto directa rinde más. Además la página no puede llevar la
+cuenta si ella nunca vuelve. Queda escrito en INSTALACION.md §3b para que la
+decisión sea de ella y no mía.
+
+### Lo que sí se adoptó: la foto en el portapapeles
+
+El Atajo pasa de una acción a tres: **Buscar fotos** (filtro Álbum = «Uñas -
+publicar», límite 1) → **Copiar al portapapeles** → **Abrir URL**.
+
+Así, en cada grupo, adjuntar la foto pasa de cuatro toques (ícono de foto →
+álbum → foto → Listo) a dos (mantener apretado → Pegar). Con diez grupos son
+unos veinte toques menos al día, y es la única mejora que aplica a **todos** los
+grupos, sean de compra-venta o no.
+
+El texto de la página cambió en consecuencia: «La foto ya está copiada: mantén
+apretado el campo de publicar y toca Pegar». De paso se arregló que ese aviso
+desaparecía cuando el reparto estaba en dos días; ahora salen las dos cosas.
+
+`Ruling:` el álbum se mantiene como respaldo y así está documentado. Que el
+compositor de Facebook acepte pegar una imagen **no está verificado** en su
+teléfono; si falla, el flujo de antes sigue intacto.
+
+### Resumen honesto del techo
+
+Con una sola imagen y sin texto, el trabajo diario queda en:
+
+- Grupos de compra-venta: un anuncio cubre hasta veinte. Pide título y precio,
+  que es la fricción que el usuario quería evitar, pero se escribe una vez.
+- El resto: dos o tres toques por grupo dentro de Facebook, más el toque de la
+  lista. No hay forma nativa de bajar de ahí.

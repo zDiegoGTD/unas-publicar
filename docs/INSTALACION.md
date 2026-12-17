@@ -69,9 +69,10 @@ También quedó publicada como artefacto en
 le dé **Share → Anyone with the link**). Sirve si GitHub Pages se cae, pero no
 para el día a día: se abre dentro del visor de Claude, con su barra arriba, así
 que el ícono de la pantalla de inicio no queda como una app limpia.
-## 3. El Atajo que la despierta a la hora
+## 3. El Atajo que la despierta y le deja la foto lista
 
-Esto es lo que hace que no tenga que acordarse.
+Esto hace dos cosas: que no tenga que acordarse, y que **la foto quede copiada**
+para que pegarla sean dos toques en vez de cuatro buscándola en el álbum.
 
 1. Abre la app **Atajos** (viene con el iPhone).
 2. Abajo, pestaña **Automatización**.
@@ -82,15 +83,53 @@ Esto es lo que hace que no tenga que acordarse.
    "Preguntar antes de ejecutar", le va a pedir permiso cada día y la gracia
    se pierde.
 7. Toca **Siguiente** → **Nuevo atajo en blanco**.
-8. Busca la acción **Abrir URL** y tócala.
-9. En el campo de la URL, pega `https://zdiegogtd.github.io/unas-publicar/`
-10. **Listo**.
+
+Ahora se agregan **tres acciones, en este orden**. Búscalas por nombre en el
+buscador de abajo:
+
+| # | Acción | Cómo configurarla |
+|---|---|---|
+| 1 | **Buscar fotos** | Toca *Agregar filtro* → **Álbum** → **es** → `Uñas - publicar`. Abajo activa **Límite** y pon **1**. |
+| 2 | **Copiar al portapapeles** | Sin tocar nada: toma sola la foto del paso anterior. |
+| 3 | **Abrir URL** | Pega `https://zdiegogtd.github.io/unas-publicar/` |
+
+8. **Listo**.
+
+A la hora que pusiste, el teléfono copia la foto y abre la lista. Después, en
+cada grupo: mantén apretado el campo de publicar y toca **Pegar**.
+
+> **Si pegar no funciona** en tu versión de iOS o de Facebook, no pasa nada: la
+> foto sigue en el álbum **Uñas - publicar** y sale primera en Recientes. Usa el
+> ícono de foto como siempre. Esto es un atajo, no un requisito.
 
 Para probarlo sin esperar: cambia la hora a dos minutos en el futuro y deja el
 teléfono quieto.
 
 ---
 
+## 3b. La otra ruta: publicar una vez y compartir en cadena
+
+Hay una segunda forma, más rápida por grupo pero de peor calidad. Conviene
+conocerla y decidir.
+
+1. Publica la foto **una vez en tu propio perfil**, con la audiencia puesta en
+   **Público** (si no es pública, Facebook no deja compartirla a grupos).
+2. En esa publicación, toca **Compartir** → **Grupo** → busca el grupo →
+   **Compartir**.
+3. Repite el paso 2 con cada grupo, sin salir de la publicación.
+
+**A favor:** son unos cuatro toques por grupo, no hay que elegir la foto cada
+vez, y no se sale de Facebook ni una sola vez.
+
+**En contra:** en el grupo no aparece como una foto, sino como *«fulana
+compartió una publicación»* con la imagen más chica. Se ve peor, llama menos la
+atención, y hay grupos que directamente no permiten publicaciones compartidas.
+Además la página no puede llevarte la cuenta, porque nunca vuelves a ella.
+
+Para promocionar, la foto directa funciona mejor. Si algún día son demasiados
+grupos y lo que importa es terminar rápido, esta ruta está ahí.
+
+---
 ## 4. Ponerla en la pantalla de inicio
 
 Para que la pueda abrir sin el Atajo, y para que se vea como una app.
@@ -175,8 +214,9 @@ Los grupos que no son de compra-venta siguen uno por uno, como antes.
 1. A la hora, el teléfono abre la página solo.
 2. Si arriba sale la tarjeta de **N grupos de una vez**, empieza por ahí: es un
    anuncio y cubre varios grupos de golpe. Al volver, **Sí, los N quedaron**.
-3. Después los sueltos: toca uno, se abre Facebook en ese grupo, toca el campo
-   de publicar, el ícono de foto, elige la foto (es la primera), **Publicar**.
+3. Después los sueltos: toca uno, se abre Facebook en ese grupo, **mantén
+   apretado** el campo de publicar, toca **Pegar** (el Atajo ya copió la foto)
+   y **Publicar**.
 4. Vuelve a la página. Ese grupo ya quedó tachado.
 5. Siguiente, hasta que diga **Listo por hoy**.
 

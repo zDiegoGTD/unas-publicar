@@ -422,9 +422,13 @@ function vistaHoy() {
       <p class="nota" style="margin-top:6px">Publicaste en los ${total} grupos de hoy.</p>
     </div>`;
   }
-  const reparto = estado.reparto === "mitad"
-    ? `Hoy te tocan ${total} de tus ${estado.grupos.length} grupos.`
-    : "Adjunta la foto desde el álbum «Uñas - publicar»: sale primera en Recientes.";
+  // El Atajo deja la foto en el portapapeles, así que pegarla son dos toques
+  // en vez de cuatro buscándola en el álbum. El álbum queda de respaldo.
+  const cuantos = estado.reparto === "mitad"
+    ? `Hoy te tocan ${total} de tus ${estado.grupos.length} grupos. `
+    : "";
+  const nota = cuantos +
+    "La foto ya está copiada: mantén apretado el campo de publicar y toca Pegar.";
   // Los grupos de compra-venta van en un solo anuncio: «Vender algo» deja
   // marcar las casillas de los demás. Solo vale la pena con dos o más.
   const { lote } = tandaDeHoy(estado, ahora);
@@ -462,7 +466,7 @@ function vistaHoy() {
   }).join("");
   const pct = total ? Math.round((hechos / total) * 100) : 0;
   return `<p class="avance">Publicaste en <em>${hechos} de ${total}</em></p>
-    <p class="nota">${esc(reparto)}</p>
+    <p class="nota">${esc(nota)}</p>
     <div class="barra"><i style="width:${pct}%"></i></div>
     ${tarjetaLote}
     ${filas ? `<ul>${filas}</ul>` : ""}`;
